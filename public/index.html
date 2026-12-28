@@ -455,6 +455,29 @@ footer{padding:2.5rem 2rem;text-align:center;border-top:1px solid var(--border);
   <div class="divider"></div>
 <!--/LATEST-->
 
+  <section class="optin reveal" id="japan-2027">
+    <div class="container">
+      <div class="optin-card">
+        <p class="section-label">Japan &middot; May 2027</p>
+        <h2 class="optin-headline">Stand Where the Stories Come From</h2>
+        <p class="optin-sub">Rows of stone Buddhas. Five swords said to be buried in a mountain. A hall for a great Tengu. These places are real. They are on the island of Shikoku, and you can stand in front of them.</p>
+        <p class="optin-sub">In May 2027, Eileen and I invite a small circle of six to eight people on a spiritual journey. Seven days around Takamatsu, with three more if you want them. We meet each day at set times, out at the temples and in the mountains. I tell you what a place holds, we practice together, and where a door opens, you take part yourself.</p>
+        <p class="optin-sub" style="margin-bottom:2.2rem">You book your own flights, accommodation and local transport, and pay temple fees yourself. We are not a tour operator. What we bring is our guidance on site.</p>
+        <form id="jg-japan-form" class="optin-form" novalidate>
+          <div class="form-group">
+            <input type="email" name="email" class="form-input" placeholder="Your email address" aria-label="Your email address" autocomplete="email" required>
+            <input type="text" name="webseite" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+          </div>
+          <button type="submit" class="btn-primary">Tell Me About the Journey &rarr;</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="form-note">First a short email to confirm your address, then you get the details. No obligation. Unsubscribe anytime. <a href="/privacy.html" style="color:inherit;text-decoration:underline">Privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
   <section class="credentials section-pad reveal">
     <div class="container">
       <div class="credentials-inner">
@@ -532,6 +555,28 @@ reveals.forEach(el=>obs.observe(el));
     }catch(err){
       setStatus('Network problem. Please try again.','error');
     }finally{btn.disabled=false;btn.innerHTML=original;}
+  });
+})();
+</script>
+<script>
+(function(){
+  var f=document.getElementById('jg-japan-form');
+  if(!f)return;
+  var btn=f.querySelector('button'),st=f.querySelector('.form-status'),mail=f.querySelector('input[type=email]'),orig=btn.innerHTML,loaded=Date.now();
+  function say(m,k){st.textContent=m;st.className='form-status'+(k?' is-'+k:'');}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();say('');
+    var v=mail.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say('Please enter a valid email address.','error');mail.focus();return;}
+    btn.disabled=true;btn.innerHTML='Sending...';
+    var d=new URLSearchParams();d.set('email',v);d.set('gift','japan-journeys');d.set('webseite',f.querySelector('input[name=webseite]').value);d.set('geladen',String(loaded));
+    fetch('https://www.shingon-reiki.com/api/sns-eintrag',{method:'POST',body:d})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){
+        btn.disabled=false;btn.innerHTML=orig;
+        if(r.ok&&j.ok!==false){mail.value='';say('Almost there. We\u2019ve just sent you a short email \u2013 please click the link inside to confirm. If you can\u2019t find it, look in Spam or Promotions.','success');}
+        else say(j.meldung||'That did not go through. Please try again a little later.','error');
+      });})
+      .catch(function(){btn.disabled=false;btn.innerHTML=orig;say('Network problem. Please try again.','error');});
   });
 })();
 </script>
